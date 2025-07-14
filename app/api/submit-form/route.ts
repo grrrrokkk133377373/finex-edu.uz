@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
 
     // Send to Telegram Bot
     const botToken = '7737654344:AAGRqOU2z3VjsmyBpcpi9vp42yHi_EMe664'
-    const chatId = 6433553772
+    const chatId = 5715390364
 
     if (!botToken || !chatId) {
       console.error("Telegram credentials not configured")
