@@ -9,6 +9,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
 import { Moon, Sun, MapPin, Phone, User, Send, ChevronRight, ChevronLeft } from "lucide-react"
 import { useTheme } from "next-themes"
+import { useRef } from "react"
+import Logo from "@/components/Logo";
 
 interface FormData {
   answers: string[]
@@ -72,12 +74,14 @@ export default function FormPage() {
   const [isComplete, setIsComplete] = useState(false)
   const { theme, setTheme } = useTheme()
   const [mounted, setMounted] = useState(false)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
 
   const totalSteps = questions.length + 1 // +1 for contact info step
   const progress = ((currentStep + 1) / totalSteps) * 100
 
   useEffect(() => {
     setMounted(true)
+    console.log("Component mounted, theme:", theme)
     // Get user location
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
@@ -97,6 +101,55 @@ export default function FormPage() {
         },
       )
     }
+  }, [])
+
+  // Yulduzli osmon animatsiyasi
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const ctx = canvas.getContext("2d")
+    if (!ctx) return
+    let animationId: number
+    const dpr = window.devicePixelRatio || 1
+    const width = window.innerWidth
+    const height = window.innerHeight
+    canvas.width = width * dpr
+    canvas.height = height * dpr
+    canvas.style.width = width + "px"
+    canvas.style.height = height + "px"
+    ctx.scale(dpr, dpr)
+    // Yulduzlar
+    const numStars = width < 600 ? 40 : 80
+    const stars = Array.from({ length: numStars }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: Math.random() * 1.2 + 0.3,
+      speed: Math.random() * 0.05 + 0.01,
+      angle: Math.random() * Math.PI * 2,
+    }))
+    function draw() {
+      if (!ctx) return
+      ctx.clearRect(0, 0, width, height)
+      for (const star of stars) {
+        star.angle += star.speed
+        star.x += Math.cos(star.angle) * 0.1
+        star.y += Math.sin(star.angle) * 0.1
+        if (star.x < 0) star.x = width
+        if (star.x > width) star.x = 0
+        if (star.y < 0) star.y = height
+        if (star.y > height) star.y = 0
+        ctx.beginPath()
+        ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2)
+        ctx.fillStyle = "rgba(255,255,255,0.8)"
+        ctx.shadowColor = "#fff"
+        ctx.shadowBlur = 8
+        ctx.fill()
+        ctx.shadowBlur = 0
+      }
+      animationId = requestAnimationFrame(draw)
+    }
+    draw()
+    return () => cancelAnimationFrame(animationId)
   }, [])
 
   const handleAnswerSelect = (answer: string) => {
@@ -149,11 +202,21 @@ export default function FormPage() {
     }
   }
 
-  if (!mounted) return null
+  if (!mounted) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 dark:from-gray-900 dark:via-purple-900 dark:to-blue-900 relative overflow-hidden">
+        <div className="flex items-center justify-center min-h-screen">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
+        </div>
+      </div>
+    )
+  }
 
   if (isComplete) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 dark:from-gray-900 dark:via-purple-900 dark:to-blue-900">
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 dark:from-gray-900 dark:via-purple-900 dark:to-blue-900 relative overflow-hidden">
+        {/* Yulduzli osmon fon */}
+        <canvas ref={canvasRef} className="fixed inset-0 w-full h-full z-0 pointer-events-none" />
         <motion.div
           initial={{ scale: 0, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
@@ -176,46 +239,23 @@ export default function FormPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 dark:from-gray-900 dark:via-purple-900 dark:to-blue-900 relative overflow-hidden">
-      {/* Animated Background */}
-      <div className="absolute inset-0 overflow-hidden">
-        <motion.div
-          animate={{
-            x: [0, 100, 0],
-            y: [0, -100, 0],
-          }}
-          transition={{
-            duration: 20,
-            repeat: Number.POSITIVE_INFINITY,
-            ease: "linear",
-          }}
-          className="absolute top-1/4 left-1/4 w-64 h-64 bg-gradient-to-r from-blue-400/20 to-purple-400/20 rounded-full blur-3xl"
-        />
-        <motion.div
-          animate={{
-            x: [0, -150, 0],
-            y: [0, 100, 0],
-          }}
-          transition={{
-            duration: 25,
-            repeat: Number.POSITIVE_INFINITY,
-            ease: "linear",
-          }}
-          className="absolute top-3/4 right-1/4 w-96 h-96 bg-gradient-to-r from-pink-400/20 to-yellow-400/20 rounded-full blur-3xl"
-        />
-      </div>
-
+      {/* Yulduzli osmon fon */}
+      <canvas ref={canvasRef} className="fixed inset-0 w-full h-full z-0 pointer-events-none" />
       {/* Theme Toggle */}
       <div className="absolute top-4 right-4 z-10">
         <Button
           variant="outline"
           size="icon"
-          onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+          onClick={() => {
+            console.log("Theme toggle clicked, current theme:", theme)
+            setTheme(theme === "dark" ? "light" : "dark")
+          }}
           className="backdrop-blur-sm bg-white/20 dark:bg-black/20 border-white/30 hover:bg-white/30 dark:hover:bg-black/30"
+          disabled={!mounted}
         >
-          {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          {mounted && (theme === "dark" || theme === "system") ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
         </Button>
       </div>
-
       {/* Location Indicator */}
       {formData.location && (
         <div className="absolute top-4 left-4 z-10 flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300 backdrop-blur-sm bg-white/20 dark:bg-black/20 px-3 py-2 rounded-full">
@@ -223,12 +263,13 @@ export default function FormPage() {
           <span>Joylashuv aniqlandi</span>
         </div>
       )}
-
-      <div className="relative z-10 container mx-auto px-4 py-8 min-h-screen flex items-center justify-center">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-2xl">
+      {/* LOGO va Progress bar blok */}
+      <div className="w-full flex flex-col items-center pt-6 sm:pt-10 z-10 relative">
+        <img src="/logo.png" alt="FinEx Logo" className="h-64 w-auto mb-2 drop-shadow-md transition-all duration-300" />
+        <div className="w-full max-w-2xl mt-2">
           {/* Progress Bar */}
-          <div className="mb-8">
-            <div className="flex justify-between items-center mb-2">
+          <div className="mb-6 sm:mb-8 mt-2 sm:mt-0">
+            <div className="flex flex-col sm:flex-row justify-between items-center mb-2 gap-2 sm:gap-0">
               <span className="text-sm font-medium text-gray-600 dark:text-gray-300">
                 Qadam {currentStep + 1} / {totalSteps}
               </span>
@@ -236,7 +277,10 @@ export default function FormPage() {
             </div>
             <Progress value={progress} className="h-2" />
           </div>
-
+        </div>
+      </div>
+      <div className="relative z-10 container mx-auto px-4 pb-8 pt-2 flex items-center justify-center min-h-[60vh]">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-2xl">
           <Card className="backdrop-blur-lg bg-white/80 dark:bg-black/40 border-white/20 shadow-2xl">
             <CardHeader>
               <CardTitle className="text-center text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
