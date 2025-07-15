@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
-import { Moon, Sun, MapPin, Phone, User, Send, ChevronRight, ChevronLeft } from "lucide-react"
+import { Moon, Sun, MapPin, Phone, User, Send, ChevronRight, ChevronLeft, Sparkles } from "lucide-react"
 import { useTheme } from "next-themes"
 import { useRef } from "react"
 import Logo from "@/components/Logo";
@@ -72,6 +72,7 @@ export default function FormPage() {
   })
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isComplete, setIsComplete] = useState(false)
+  const [showSuccess, setShowSuccess] = useState(false)
   const { theme, setTheme } = useTheme()
   const [mounted, setMounted] = useState(false)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -156,6 +157,17 @@ export default function FormPage() {
     const newAnswers = [...formData.answers]
     newAnswers[currentStep] = answer
     setFormData((prev) => ({ ...prev, answers: newAnswers }))
+    
+    // Show success animation
+    setShowSuccess(true)
+    
+    // Auto-next after a short delay for smooth animation
+    setTimeout(() => {
+      setShowSuccess(false)
+      if (currentStep < questions.length - 1) {
+        setCurrentStep(currentStep + 1)
+      }
+    }, 800) // 800ms delay for animation
   }
 
   const handleNext = () => {
@@ -263,6 +275,65 @@ export default function FormPage() {
           <span>Joylashuv aniqlandi</span>
         </div>
       )}
+      
+      {/* Success Animation Overlay */}
+      <AnimatePresence>
+        {showSuccess && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.5 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 1.2 }}
+            transition={{ duration: 0.3 }}
+            className="fixed inset-0 z-50 flex items-center justify-center pointer-events-none"
+          >
+            {/* Confetti effect */}
+            {[...Array(8)].map((_, i) => (
+              <motion.div
+                key={i}
+                initial={{ 
+                  opacity: 0, 
+                  x: 0, 
+                  y: 0, 
+                  rotate: 0,
+                  scale: 0
+                }}
+                animate={{ 
+                  opacity: [0, 1, 0],
+                  x: Math.cos(i * 45 * Math.PI / 180) * 100,
+                  y: Math.sin(i * 45 * Math.PI / 180) * 100,
+                  rotate: 360,
+                  scale: [0, 1, 0]
+                }}
+                transition={{ 
+                  duration: 1.5,
+                  delay: i * 0.1,
+                  ease: "easeOut"
+                }}
+                className="absolute"
+              >
+                <Sparkles className="w-4 h-4 text-yellow-400" />
+              </motion.div>
+            ))}
+            
+            <motion.div
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              exit={{ scale: 0 }}
+              transition={{ delay: 0.1, type: "spring", stiffness: 300, damping: 20 }}
+              className="w-20 h-20 bg-gradient-to-r from-green-500 to-blue-500 rounded-full flex items-center justify-center shadow-2xl"
+            >
+              <motion.div
+                initial={{ scale: 0, rotate: -180 }}
+                animate={{ scale: 1, rotate: 0 }}
+                transition={{ delay: 0.2, type: "spring", stiffness: 300, damping: 20 }}
+                className="text-white text-2xl font-bold"
+              >
+                ✓
+              </motion.div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
       {/* LOGO va Progress bar blok */}
       <div className="w-full flex flex-col items-center pt-6 sm:pt-10 z-10 relative">
         <img src="/logo.png" alt="FinEx Logo" className="h-64 w-auto mb-2 drop-shadow-md transition-all duration-300" />
@@ -275,7 +346,16 @@ export default function FormPage() {
               </span>
               <span className="text-sm font-medium text-gray-600 dark:text-gray-300">{Math.round(progress)}%</span>
             </div>
-            <Progress value={progress} className="h-2" />
+            <motion.div className="relative">
+              <Progress value={progress} className="h-2" />
+              <motion.div
+                className="absolute inset-0 bg-gradient-to-r from-green-400 to-blue-500 rounded-full"
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: progress / 100 }}
+                transition={{ duration: 0.8, ease: "easeOut" }}
+                style={{ transformOrigin: "left" }}
+              />
+            </motion.div>
           </div>
         </div>
       </div>
@@ -292,41 +372,122 @@ export default function FormPage() {
                 {currentStep < questions.length ? (
                   <motion.div
                     key={currentStep}
-                    initial={{ opacity: 0, x: 50 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -50 }}
-                    transition={{ duration: 0.3 }}
+                    initial={{ opacity: 0, x: 100, scale: 0.95 }}
+                    animate={{ opacity: 1, x: 0, scale: 1 }}
+                    exit={{ opacity: 0, x: -100, scale: 0.95 }}
+                    transition={{ 
+                      duration: 0.5,
+                      type: "spring",
+                      stiffness: 100,
+                      damping: 20
+                    }}
+                    className="flex flex-col lg:flex-row gap-4 lg:gap-6 items-start"
                   >
-                    <h3 className="text-xl font-semibold mb-6 text-gray-800 dark:text-white">
-                      {questions[currentStep].question}
-                    </h3>
-                    <div className="space-y-3">
-                      {questions[currentStep].options.map((option, index) => (
-                        <motion.button
-                          key={index}
-                          whileHover={{ scale: 1.02, x: 5 }}
-                          whileTap={{ scale: 0.98 }}
-                          onClick={() => handleAnswerSelect(option)}
-                          className={`w-full p-4 text-left rounded-xl border-2 transition-all duration-300 ${
-                            formData.answers[currentStep] === option
-                              ? "border-blue-500 bg-blue-50 dark:bg-blue-900/30 shadow-lg"
-                              : "border-gray-200 dark:border-gray-600 hover:border-blue-300 hover:bg-gray-50 dark:hover:bg-gray-700/50"
-                          }`}
-                        >
-                          <div className="flex items-center justify-between">
-                            <span className="text-gray-700 dark:text-gray-200">{option}</span>
+                    {/* Question Message (Left Side) */}
+                    <div className="flex-1">
+                      <div className="bg-green-100 dark:bg-green-900/30 rounded-2xl p-6 mb-6 relative">
+                        {/* Chat bubble tail */}
+                        <div className="absolute -right-2 top-6 w-0 h-0 border-l-8 border-l-green-100 dark:border-l-green-900/30 border-t-8 border-t-transparent border-b-8 border-b-transparent"></div>
+                        
+                        <div className="flex items-start gap-3">
+                          <div className="flex-1">
+                            <p className="text-lg font-semibold text-gray-800 dark:text-white leading-relaxed">
+                              {questions[currentStep].question}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <div className="space-y-3">
+                        {questions[currentStep].options.map((option, index) => (
+                          <motion.button
+                            key={index}
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={formData.answers[currentStep] === option ? { 
+                              opacity: 1, 
+                              y: 0,
+                              scale: [1, 1.02, 1],
+                              boxShadow: ["0 4px 6px -1px rgba(0, 0, 0, 0.1)", "0 10px 15px -3px rgba(0, 0, 0, 0.1)", "0 4px 6px -1px rgba(0, 0, 0, 0.1)"]
+                            } : { opacity: 1, y: 0 }}
+                            transition={formData.answers[currentStep] === option ? 
+                              { delay: index * 0.1, duration: 0.6, repeat: 2, repeatType: "reverse" } : 
+                              { delay: index * 0.1 }
+                            }
+                            whileHover={{ scale: 1.02, x: 5 }}
+                            whileTap={{ scale: 0.98 }}
+                            onClick={() => handleAnswerSelect(option)}
+                            className={`w-full p-4 text-left rounded-xl border-2 transition-all duration-300 relative overflow-hidden ${
+                              formData.answers[currentStep] === option
+                                ? "border-green-500 bg-green-50 dark:bg-green-900/30 shadow-lg"
+                                : "border-gray-200 dark:border-gray-600 hover:border-green-300 hover:bg-gray-50 dark:hover:bg-gray-700/50"
+                            }`}
+                          >
+                            {/* Selection indicator background */}
                             {formData.answers[currentStep] === option && (
                               <motion.div
                                 initial={{ scale: 0 }}
                                 animate={{ scale: 1 }}
-                                className="w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center"
-                              >
-                                <span className="text-white text-xs">✓</span>
-                              </motion.div>
+                                transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                                className="absolute inset-0 bg-gradient-to-r from-green-400/20 to-blue-400/20 rounded-xl"
+                              />
                             )}
+                            
+                            <div className="flex items-center justify-between relative z-10">
+                              <span className={`text-gray-700 dark:text-gray-200 font-medium ${
+                                formData.answers[currentStep] === option ? "text-green-700 dark:text-green-300" : ""
+                              }`}>
+                                {option}
+                              </span>
+                              {formData.answers[currentStep] === option && (
+                                <motion.div
+                                  initial={{ scale: 0, rotate: -180 }}
+                                  animate={{ scale: 1, rotate: 0 }}
+                                  transition={{ type: "spring", stiffness: 300, damping: 20, delay: 0.1 }}
+                                  className="w-6 h-6 bg-gradient-to-r from-green-500 to-blue-500 rounded-full flex items-center justify-center shadow-lg"
+                                >
+                                  <motion.span 
+                                    initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1 }}
+                                    transition={{ delay: 0.2 }}
+                                    className="text-white text-sm font-bold"
+                                  >
+                                    ✓
+                                  </motion.span>
+                                </motion.div>
+                              )}
+                            </div>
+                            
+                            {/* Ripple effect on selection */}
+                            {formData.answers[currentStep] === option && (
+                              <motion.div
+                                initial={{ scale: 0, opacity: 0.8 }}
+                                animate={{ scale: 2, opacity: 0 }}
+                                transition={{ duration: 0.6 }}
+                                className="absolute inset-0 bg-green-400/30 rounded-full"
+                              />
+                            )}
+                          </motion.button>
+                        ))}
+                      </div>
+                    </div>
+                    
+                    {/* Logo (Right Side) - Hidden on mobile */}
+                    <div className="hidden lg:flex lg:w-auto flex-shrink-0 flex-col items-center">
+                      <div className="bg-gradient-to-br from-green-50 to-blue-50 dark:from-green-900/20 dark:to-blue-900/20 rounded-3xl p-4 shadow-xl border border-green-200/50 dark:border-green-700/30 backdrop-blur-sm">
+                        <div className="flex flex-col items-center space-y-3">
+                          <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center shadow-lg ring-2 ring-green-100 dark:ring-green-800">
+                            <img src="/logo.png" alt="FinEx Logo" className="w-8 h-8 object-contain" />
                           </div>
-                        </motion.button>
-                      ))}
+                          <div className="text-center space-y-1">
+                            <div className="font-black text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-blue-600 text-sm tracking-wide">
+                              FINEX-EDU
+                            </div>
+                            <div className="text-xs text-gray-600 dark:text-gray-300 font-medium">
+                              Professional Ta'lim
+                            </div>
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </motion.div>
                 ) : (
