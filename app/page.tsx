@@ -250,7 +250,7 @@ export default function FormPage() {
   }
 
   return (
-    <div className="min-h-screen h-screen bg-gradient-to-br from-indigo-50 via-blue-50 to-cyan-50 dark:from-slate-900 dark:via-blue-900 dark:to-indigo-900 relative overflow-hidden flex flex-col">
+    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-blue-50 to-cyan-50 dark:from-slate-900 dark:via-blue-900 dark:to-indigo-900 relative overflow-hidden flex flex-col">
       {/* Yulduzli osmon fon */}
       <canvas ref={canvasRef} className="fixed inset-0 w-full h-full z-0 pointer-events-none" />
       
@@ -338,8 +338,8 @@ export default function FormPage() {
         )}
       </AnimatePresence>
       
-      {/* Main Content Area - Full Screen */}
-      <div className="flex-1 flex flex-col relative z-10 px-4 sm:px-6 lg:px-8 pb-6 overflow-hidden">
+      {/* Main Content Area */}
+      <div className="flex-1 relative z-10 px-4 sm:px-6 lg:px-8 pb-6">
         {/* Progress Bar - Enhanced */}
         <motion.div 
           initial={{ opacity: 0, y: -20 }}
@@ -372,8 +372,8 @@ export default function FormPage() {
           </div>
         </motion.div>
         
-        {/* Content Layout - Question Left, Message Right */}
-        <div className="flex-1 flex flex-col lg:flex-row gap-8 max-w-7xl mx-auto w-full overflow-hidden">
+        {/* Content Layout */}
+        <div className="flex flex-col lg:flex-row gap-8 max-w-7xl mx-auto w-full">
           {/* Mobile Message Window - Show only on mobile, above the question */}
           {currentStep < questions.length && (
             <motion.div 
@@ -417,7 +417,7 @@ export default function FormPage() {
           )}
           
           {/* Left Side - Question and Options */}
-          <div className="flex-1 flex flex-col overflow-hidden">
+          <div className="flex-1">
             {/* Question */}
             {currentStep < questions.length && (
               <motion.h1 
@@ -432,188 +432,186 @@ export default function FormPage() {
               </motion.h1>
             )}
             
-            {/* Options Container with Scroll */}
-            <div className="flex-1 overflow-y-auto pr-2">
-              <motion.div 
-                initial={{ opacity: 0, y: 20 }} 
-                animate={{ opacity: 1, y: 0 }} 
-                transition={{ duration: 0.6, ease: "easeOut" }}
-                className="w-full"
-              >
-                <div className="backdrop-blur-xl bg-white/70 dark:bg-black/40 border border-white/40 dark:border-gray-600/40 shadow-2xl rounded-2xl lg:rounded-3xl p-4 sm:p-6 lg:p-10">
-                  <AnimatePresence mode="wait">
-                    {currentStep < questions.length ? (
-                      <motion.div
-                        key={currentStep}
-                        initial={{ opacity: 0, x: 100, scale: 0.95 }}
-                        animate={{ opacity: 1, x: 0, scale: 1 }}
-                        exit={{ opacity: 0, x: -100, scale: 0.95 }}
-                        transition={{ 
-                          duration: 0.5,
-                          type: "spring",
-                          stiffness: 100,
-                          damping: 20
-                        }}
-                      >
-                        {/* Options Section */}
-                        <div className="space-y-3 lg:space-y-4 mb-6 lg:mb-8">
-                          {questions[currentStep].options.map((option, index) => (
-                            <motion.button
-                              key={index}
-                              initial={{ opacity: 0, y: 20 }}
-                              animate={formData.answers[currentStep] === option ? { 
-                                opacity: 1, 
-                                y: 0,
-                                scale: [1, 1.02, 1],
-                                boxShadow: ["0 4px 6px -1px rgba(0, 0, 0, 0.1)", "0 20px 25px -5px rgba(0, 0, 0, 0.1)", "0 4px 6px -1px rgba(0, 0, 0, 0.1)"]
-                              } : { opacity: 1, y: 0 }}
-                              transition={formData.answers[currentStep] === option ? 
-                                { delay: index * 0.1, duration: 0.6, repeat: 2, repeatType: "reverse" } : 
-                                { delay: index * 0.1 }
-                              }
-                              whileHover={{ scale: 1.02, x: 8 }}
-                              whileTap={{ scale: 0.98 }}
-                              onClick={() => handleAnswerSelect(option)}
-                              className={`w-full p-4 lg:p-6 text-left rounded-xl lg:rounded-2xl border-2 transition-all duration-300 relative overflow-hidden group ${
-                                formData.answers[currentStep] === option
-                                  ? "border-emerald-500 bg-gradient-to-r from-emerald-50 to-blue-50 dark:from-emerald-900/30 dark:to-blue-900/30 shadow-xl"
-                                  : "border-gray-200/60 dark:border-gray-600/60 hover:border-emerald-300 hover:bg-gradient-to-r hover:from-gray-50 hover:to-blue-50 dark:hover:from-gray-700/50 dark:hover:to-blue-800/20 shadow-lg hover:shadow-xl"
-                              }`}
-                            >
-                              {/* Selection indicator background */}
-                              {formData.answers[currentStep] === option && (
-                                <motion.div
-                                  initial={{ scale: 0 }}
-                                  animate={{ scale: 1 }}
-                                  transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                                  className="absolute inset-0 bg-gradient-to-r from-emerald-400/20 via-blue-400/20 to-purple-400/20 rounded-xl lg:rounded-2xl"
-                                />
-                              )}
-                              
-                              <div className="flex items-center justify-between relative z-10">
-                                <span className={`text-base lg:text-lg font-semibold ${
-                                  formData.answers[currentStep] === option 
-                                    ? "text-emerald-700 dark:text-emerald-300" 
-                                    : "text-gray-700 dark:text-gray-200 group-hover:text-emerald-600 dark:group-hover:text-emerald-400"
-                                } transition-colors duration-300`}>
-                                  {option}
-                                </span>
-                                {formData.answers[currentStep] === option && (
-                                  <motion.div
-                                    initial={{ scale: 0, rotate: -180 }}
-                                    animate={{ scale: 1, rotate: 0 }}
-                                    transition={{ type: "spring", stiffness: 300, damping: 20, delay: 0.1 }}
-                                    className="w-7 h-7 lg:w-8 lg:h-8 bg-gradient-to-r from-emerald-500 to-blue-500 rounded-full flex items-center justify-center shadow-xl border-2 border-white/50"
-                                  >
-                                    <motion.span 
-                                      initial={{ opacity: 0 }}
-                                      animate={{ opacity: 1 }}
-                                      transition={{ delay: 0.2 }}
-                                      className="text-white text-base lg:text-lg font-bold"
-                                    >
-                                      ✓
-                                    </motion.span>
-                                  </motion.div>
-                                )}
-                              </div>
-                              
-                              {/* Enhanced Ripple effect */}
-                              {formData.answers[currentStep] === option && (
-                                <motion.div
-                                  initial={{ scale: 0, opacity: 0.8 }}
-                                  animate={{ scale: 3, opacity: 0 }}
-                                  transition={{ duration: 0.8 }}
-                                  className="absolute inset-0 bg-gradient-to-r from-emerald-400/40 via-blue-400/40 to-purple-400/40 rounded-full"
-                                />
-                              )}
-                            </motion.button>
-                          ))}
-                        </div>
-                      </motion.div>
-                    ) : (
-                      <motion.div
-                        key="contact"
-                        initial={{ opacity: 0, x: 50 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: -50 }}
-                        transition={{ duration: 0.3 }}
-                      >
-                        <h3 className="text-xl lg:text-2xl font-bold mb-6 lg:mb-8 text-gray-800 dark:text-white text-center">Aloqa ma'lumotlari</h3>
-                        <div className="space-y-4 lg:space-y-6 max-w-md mx-auto mb-6 lg:mb-8">
-                          <div>
-                            <Label htmlFor="fullName" className="flex items-center gap-2 lg:gap-3 mb-2 lg:mb-3 text-base lg:text-lg font-semibold text-gray-700 dark:text-gray-300">
-                              <User className="h-4 w-4 lg:h-5 lg:w-5 text-blue-600 dark:text-blue-400" />
-                              To'liq ism
-                            </Label>
-                            <Input
-                              id="fullName"
-                              value={formData.fullName}
-                              onChange={(e) => setFormData((prev) => ({ ...prev, fullName: e.target.value }))}
-                              placeholder="Ismingizni kiriting"
-                              className="backdrop-blur-sm bg-white/60 dark:bg-black/30 border-2 border-gray-300/50 dark:border-gray-600/50 rounded-xl h-12 lg:h-14 text-base lg:text-lg focus:border-blue-500 transition-all duration-300"
-                            />
-                          </div>
-                          <div>
-                            <Label htmlFor="phoneNumber" className="flex items-center gap-2 lg:gap-3 mb-2 lg:mb-3 text-base lg:text-lg font-semibold text-gray-700 dark:text-gray-300">
-                              <Phone className="h-4 w-4 lg:h-5 lg:w-5 text-green-600 dark:text-green-400" />
-                              Telefon raqam
-                            </Label>
-                            <Input
-                              id="phoneNumber"
-                              value={formData.phoneNumber}
-                              onChange={(e) => setFormData((prev) => ({ ...prev, phoneNumber: e.target.value }))}
-                              placeholder="+998 90 123 45 67"
-                              className="backdrop-blur-sm bg-white/60 dark:bg-black/30 border-2 border-gray-300/50 dark:border-gray-600/50 rounded-xl h-12 lg:h-14 text-base lg:text-lg focus:border-green-500 transition-all duration-300"
-                            />
-                          </div>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-
-                  {/* Navigation Buttons */}
-                  <div className="flex justify-between items-center gap-3 lg:gap-4">
-                    <Button
-                      variant="outline"
-                      onClick={handlePrevious}
-                      disabled={currentStep === 0}
-                      className="backdrop-blur-sm bg-white/40 dark:bg-black/40 border-2 border-white/50 hover:bg-white/60 dark:hover:bg-black/60 px-4 lg:px-6 py-2 lg:py-3 text-base lg:text-lg font-semibold rounded-lg lg:rounded-xl transition-all duration-300 hover:scale-105 disabled:opacity-50 disabled:hover:scale-100"
+            {/* Options Container */}
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }} 
+              animate={{ opacity: 1, y: 0 }} 
+              transition={{ duration: 0.6, ease: "easeOut" }}
+              className="w-full"
+            >
+              <div className="backdrop-blur-xl bg-white/70 dark:bg-black/40 border border-white/40 dark:border-gray-600/40 shadow-2xl rounded-2xl lg:rounded-3xl p-4 sm:p-6 lg:p-10">
+                <AnimatePresence mode="wait">
+                  {currentStep < questions.length ? (
+                    <motion.div
+                      key={currentStep}
+                      initial={{ opacity: 0, x: 100, scale: 0.95 }}
+                      animate={{ opacity: 1, x: 0, scale: 1 }}
+                      exit={{ opacity: 0, x: -100, scale: 0.95 }}
+                      transition={{ 
+                        duration: 0.5,
+                        type: "spring",
+                        stiffness: 100,
+                        damping: 20
+                      }}
                     >
-                      <ChevronLeft className="h-4 w-4 lg:h-5 lg:w-5 mr-1 lg:mr-2" />
-                      Orqaga
-                    </Button>
-
-                    {currentStep < questions.length ? (
-                      <Button
-                        onClick={handleNext}
-                        disabled={!isCurrentStepValid()}
-                        className="bg-gradient-to-r from-blue-600 via-purple-600 to-blue-700 hover:from-blue-700 hover:via-purple-700 hover:to-blue-800 text-white px-6 lg:px-8 py-2 lg:py-3 text-base lg:text-lg font-semibold rounded-lg lg:rounded-xl shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105 disabled:opacity-50 disabled:hover:scale-100"
-                      >
-                        Keyingi
-                        <ChevronRight className="h-4 w-4 lg:h-5 lg:w-5 ml-1 lg:ml-2" />
-                      </Button>
-                    ) : (
-                      <Button
-                        onClick={handleSubmit}
-                        disabled={!isCurrentStepValid() || isSubmitting}
-                        className="bg-gradient-to-r from-emerald-600 via-blue-600 to-purple-600 hover:from-emerald-700 hover:via-blue-700 hover:to-purple-700 text-white px-6 lg:px-8 py-2 lg:py-3 text-base lg:text-lg font-semibold rounded-lg lg:rounded-xl shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105 disabled:opacity-50 disabled:hover:scale-100"
-                      >
-                        {isSubmitting ? (
-                          <motion.div
-                            animate={{ rotate: 360 }}
-                            transition={{ duration: 1, repeat: Number.POSITIVE_INFINITY, ease: "linear" }}
-                            className="w-4 h-4 lg:w-5 lg:h-5 border-2 border-white border-t-transparent rounded-full mr-2 lg:mr-3"
+                      {/* Options Section */}
+                      <div className="space-y-3 lg:space-y-4 mb-6 lg:mb-8">
+                        {questions[currentStep].options.map((option, index) => (
+                          <motion.button
+                            key={index}
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={formData.answers[currentStep] === option ? { 
+                              opacity: 1, 
+                              y: 0,
+                              scale: [1, 1.02, 1],
+                              boxShadow: ["0 4px 6px -1px rgba(0, 0, 0, 0.1)", "0 20px 25px -5px rgba(0, 0, 0, 0.1)", "0 4px 6px -1px rgba(0, 0, 0, 0.1)"]
+                            } : { opacity: 1, y: 0 }}
+                            transition={formData.answers[currentStep] === option ? 
+                              { delay: index * 0.1, duration: 0.6, repeat: 2, repeatType: "reverse" } : 
+                              { delay: index * 0.1 }
+                            }
+                            whileHover={{ scale: 1.02, x: 8 }}
+                            whileTap={{ scale: 0.98 }}
+                            onClick={() => handleAnswerSelect(option)}
+                            className={`w-full p-4 lg:p-6 text-left rounded-xl lg:rounded-2xl border-2 transition-all duration-300 relative overflow-hidden group ${
+                              formData.answers[currentStep] === option
+                                ? "border-emerald-500 bg-gradient-to-r from-emerald-50 to-blue-50 dark:from-emerald-900/30 dark:to-blue-900/30 shadow-xl"
+                                : "border-gray-200/60 dark:border-gray-600/60 hover:border-emerald-300 hover:bg-gradient-to-r hover:from-gray-50 hover:to-blue-50 dark:hover:from-gray-700/50 dark:hover:to-blue-800/20 shadow-lg hover:shadow-xl"
+                            }`}
+                          >
+                            {/* Selection indicator background */}
+                            {formData.answers[currentStep] === option && (
+                              <motion.div
+                                initial={{ scale: 0 }}
+                                animate={{ scale: 1 }}
+                                transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                                className="absolute inset-0 bg-gradient-to-r from-emerald-400/20 via-blue-400/20 to-purple-400/20 rounded-xl lg:rounded-2xl"
+                              />
+                            )}
+                            
+                            <div className="flex items-center justify-between relative z-10">
+                              <span className={`text-base lg:text-lg font-semibold ${
+                                formData.answers[currentStep] === option 
+                                  ? "text-emerald-700 dark:text-emerald-300" 
+                                  : "text-gray-700 dark:text-gray-200 group-hover:text-emerald-600 dark:group-hover:text-emerald-400"
+                              } transition-colors duration-300`}>
+                                {option}
+                              </span>
+                              {formData.answers[currentStep] === option && (
+                                <motion.div
+                                  initial={{ scale: 0, rotate: -180 }}
+                                  animate={{ scale: 1, rotate: 0 }}
+                                  transition={{ type: "spring", stiffness: 300, damping: 20, delay: 0.1 }}
+                                  className="w-7 h-7 lg:w-8 lg:h-8 bg-gradient-to-r from-emerald-500 to-blue-500 rounded-full flex items-center justify-center shadow-xl border-2 border-white/50"
+                                >
+                                  <motion.span 
+                                    initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1 }}
+                                    transition={{ delay: 0.2 }}
+                                    className="text-white text-base lg:text-lg font-bold"
+                                  >
+                                    ✓
+                                  </motion.span>
+                                </motion.div>
+                              )}
+                            </div>
+                            
+                            {/* Enhanced Ripple effect */}
+                            {formData.answers[currentStep] === option && (
+                              <motion.div
+                                initial={{ scale: 0, opacity: 0.8 }}
+                                animate={{ scale: 3, opacity: 0 }}
+                                transition={{ duration: 0.8 }}
+                                className="absolute inset-0 bg-gradient-to-r from-emerald-400/40 via-blue-400/40 to-purple-400/40 rounded-full"
+                              />
+                            )}
+                          </motion.button>
+                        ))}
+                      </div>
+                    </motion.div>
+                  ) : (
+                    <motion.div
+                      key="contact"
+                      initial={{ opacity: 0, x: 50 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -50 }}
+                      transition={{ duration: 0.3 }}
+                    >
+                      <h3 className="text-xl lg:text-2xl font-bold mb-6 lg:mb-8 text-gray-800 dark:text-white text-center">Aloqa ma'lumotlari</h3>
+                      <div className="space-y-4 lg:space-y-6 max-w-md mx-auto mb-6 lg:mb-8">
+                        <div>
+                          <Label htmlFor="fullName" className="flex items-center gap-2 lg:gap-3 mb-2 lg:mb-3 text-base lg:text-lg font-semibold text-gray-700 dark:text-gray-300">
+                            <User className="h-4 w-4 lg:h-5 lg:w-5 text-blue-600 dark:text-blue-400" />
+                            To'liq ism
+                          </Label>
+                          <Input
+                            id="fullName"
+                            value={formData.fullName}
+                            onChange={(e) => setFormData((prev) => ({ ...prev, fullName: e.target.value }))}
+                            placeholder="Ismingizni kiriting"
+                            className="backdrop-blur-sm bg-white/60 dark:bg-black/30 border-2 border-gray-300/50 dark:border-gray-600/50 rounded-xl h-12 lg:h-14 text-base lg:text-lg focus:border-blue-500 transition-all duration-300"
                           />
-                        ) : (
-                          <Send className="h-4 w-4 lg:h-5 lg:w-5 mr-2 lg:mr-3" />
-                        )}
-                        {isSubmitting ? "Yuborilmoqda..." : "Yuborish"}
-                      </Button>
-                    )}
-                  </div>
+                        </div>
+                        <div>
+                          <Label htmlFor="phoneNumber" className="flex items-center gap-2 lg:gap-3 mb-2 lg:mb-3 text-base lg:text-lg font-semibold text-gray-700 dark:text-gray-300">
+                            <Phone className="h-4 w-4 lg:h-5 lg:w-5 text-green-600 dark:text-green-400" />
+                            Telefon raqam
+                          </Label>
+                          <Input
+                            id="phoneNumber"
+                            value={formData.phoneNumber}
+                            onChange={(e) => setFormData((prev) => ({ ...prev, phoneNumber: e.target.value }))}
+                            placeholder="+998 90 123 45 67"
+                            className="backdrop-blur-sm bg-white/60 dark:bg-black/30 border-2 border-gray-300/50 dark:border-gray-600/50 rounded-xl h-12 lg:h-14 text-base lg:text-lg focus:border-green-500 transition-all duration-300"
+                          />
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                {/* Navigation Buttons */}
+                <div className="flex justify-between items-center gap-3 lg:gap-4">
+                  <Button
+                    variant="outline"
+                    onClick={handlePrevious}
+                    disabled={currentStep === 0}
+                    className="backdrop-blur-sm bg-white/40 dark:bg-black/40 border-2 border-white/50 hover:bg-white/60 dark:hover:bg-black/60 px-4 lg:px-6 py-2 lg:py-3 text-base lg:text-lg font-semibold rounded-lg lg:rounded-xl transition-all duration-300 hover:scale-105 disabled:opacity-50 disabled:hover:scale-100"
+                  >
+                    <ChevronLeft className="h-4 w-4 lg:h-5 lg:w-5 mr-1 lg:mr-2" />
+                    Orqaga
+                  </Button>
+
+                  {currentStep < questions.length ? (
+                    <Button
+                      onClick={handleNext}
+                      disabled={!isCurrentStepValid()}
+                      className="bg-gradient-to-r from-blue-600 via-purple-600 to-blue-700 hover:from-blue-700 hover:via-purple-700 hover:to-blue-800 text-white px-6 lg:px-8 py-2 lg:py-3 text-base lg:text-lg font-semibold rounded-lg lg:rounded-xl shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105 disabled:opacity-50 disabled:hover:scale-100"
+                    >
+                      Keyingi
+                      <ChevronRight className="h-4 w-4 lg:h-5 lg:w-5 ml-1 lg:ml-2" />
+                    </Button>
+                  ) : (
+                    <Button
+                      onClick={handleSubmit}
+                      disabled={!isCurrentStepValid() || isSubmitting}
+                      className="bg-gradient-to-r from-emerald-600 via-blue-600 to-purple-600 hover:from-emerald-700 hover:via-blue-700 hover:to-purple-700 text-white px-6 lg:px-8 py-2 lg:py-3 text-base lg:text-lg font-semibold rounded-lg lg:rounded-xl shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105 disabled:opacity-50 disabled:hover:scale-100"
+                    >
+                      {isSubmitting ? (
+                        <motion.div
+                          animate={{ rotate: 360 }}
+                          transition={{ duration: 1, repeat: Number.POSITIVE_INFINITY, ease: "linear" }}
+                          className="w-4 h-4 lg:w-5 lg:h-5 border-2 border-white border-t-transparent rounded-full mr-2 lg:mr-3"
+                        />
+                      ) : (
+                        <Send className="h-4 w-4 lg:h-5 lg:w-5 mr-2 lg:mr-3" />
+                      )}
+                      {isSubmitting ? "Yuborilmoqda..." : "Yuborish"}
+                    </Button>
+                  )}
                 </div>
-              </motion.div>
-            </div>
+              </div>
+            </motion.div>
           </div>
           
           {/* Right Side - Desktop Message Window Card */}
