@@ -21,44 +21,24 @@ interface FormData {
 
 const questions = [
   {
-    question: "Moliyaviy maqsadlaringiz qanday?",
-    options: ["Qisqa muddatli jamg'arma", "Uzoq muddatli investitsiya", "Biznes boshlash", "Ta'lim olish"],
+    question: "FinEx Edu bu yil 2 yoshda. Siz-chi, yoshingiz nechida?",
+    options: ["15-18 - harakatni erta boshlaganlar", "19-23 - o'sish va o'zgarish davri", "24-30 - maqsadlari aniq va xarakati kuchli"],
   },
   {
-    question: "Oylik daromadingiz qancha?",
-    options: ["1-3 million so'm", "3-5 million so'm", "5-10 million so'm", "10 million so'mdan ko'p"],
+    question: "Kurslarda online o'qiy olasizmi?",
+    options: ["Ha, bemalol!", "Menga offline qulay, lekin onlineda ham o'qiy olaman", "Menga faqat offline qulay"],
   },
   {
-    question: "Investitsiya tajribangiz bormi?",
-    options: ["Yo'q, yangi boshlovchiman", "Ozgina tajribam bor", "O'rtacha darajada", "Katta tajribam bor"],
+    question: "Mutaxasislarimiz 9:00 dan 21:00 gacha xizmat ko'rsatadi. Siz bilan qachon bog'lansak bo'ladi?",
+    options: ["Tushlikgacha", "Tushlikdan keyin"],
   },
   {
-    question: "Qaysi sohalarga qiziqasiz?",
-    options: ["Texnologiya", "Ko'chmas mulk", "Kriptovalyuta", "An'anaviy biznes"],
+    question: "Qaysi yo'nalish sizni ko'proq qiziqtiradi?",
+    options: ["Bugunoq - ortga yo'l yo'q, boshlayman!", "Shu hafta - o'ylayabman, lekin reja tayyor", "Aniq emas - lekin o'rganishim kerak", "Qiziqish bor - motivatsiya yo'q…"],
   },
   {
-    question: "Risk darajangiz qanday?",
-    options: ["Past risk - xavfsizlik muhim", "O'rtacha risk", "Yuqori risk - yuqori foyda", "Juda yuqori risk"],
-  },
-  {
-    question: "Ta'lim olish uchun qancha vaqt ajrata olasiz?",
-    options: ["Haftasiga 1-2 soat", "Haftasiga 3-5 soat", "Haftasiga 6-10 soat", "Haftasiga 10 soatdan ko'p"],
-  },
-  {
-    question: "Qaysi ta'lim formatini afzal ko'rasiz?",
-    options: ["Online video darslar", "Jonli webinarlar", "Shaxsiy mentor bilan", "Guruh bo'lib o'qish"],
-  },
-  {
-    question: "Moliyaviy bilimlaringiz darajasi?",
-    options: ["Boshlang'ich", "O'rtacha", "Yuqori", "Professional"],
-  },
-  {
-    question: "Qaysi tillarda ta'lim olishni xohlaysiz?",
-    options: ["Faqat o'zbek tilida", "O'zbek va rus tillarida", "O'zbek va ingliz tillarida", "Barcha tillarda"],
-  },
-  {
-    question: "Kursdan kutgan natijangiz?",
-    options: ["Asosiy bilimlarni o'rganish", "Amaliy ko'nikmalar olish", "Sertifikat olish", "Karera o'zgartirish"],
+    question: "Bu dastur orqali oyiga qancha daromad qilmoqchisiz?",
+    options: ["300-400$ - tajribangiz kamroq lekin motivatsiya berib turadi", "500-600$ - o'zini oqlaydigan", "700-800$ - haqiqiy expertning daromadi!"],
   },
 ]
 
@@ -210,7 +190,9 @@ export default function FormPage() {
     if (currentStep < questions.length) {
       return formData.answers[currentStep] !== ""
     } else {
-      return formData.fullName.trim() !== "" && formData.phoneNumber.trim() !== ""
+      const isNameValid = formData.fullName.trim() !== ""
+      const isPhoneValid = formData.phoneNumber.length === 17 && formData.phoneNumber.startsWith("+998-")
+      return isNameValid && isPhoneValid
     }
   }
 
@@ -560,9 +542,46 @@ export default function FormPage() {
                           <Input
                             id="phoneNumber"
                             value={formData.phoneNumber}
-                            onChange={(e) => setFormData((prev) => ({ ...prev, phoneNumber: e.target.value }))}
-                            placeholder="+998 90 123 45 67"
+                            onChange={(e) => {
+                              let value = e.target.value.replace(/\D/g, '') // Remove all non-digits
+                              
+                              // If user starts typing without +998, add it automatically
+                              if (value.length > 0 && !value.startsWith('998')) {
+                                if (value.startsWith('9')) {
+                                  value = '998' + value
+                                } else if (value.length <= 12) {
+                                  value = '998' + value
+                                }
+                              }
+                              
+                              // Limit to 12 digits (998 + 9 digits)
+                              if (value.length > 12) {
+                                value = value.substring(0, 12)
+                              }
+                              
+                              // Format the number
+                              let formattedValue = ''
+                              if (value.length > 0) {
+                                formattedValue = '+998'
+                                if (value.length > 3) {
+                                  formattedValue += '-' + value.substring(3, 5)
+                                }
+                                if (value.length > 5) {
+                                  formattedValue += '-' + value.substring(5, 8)
+                                }
+                                if (value.length > 8) {
+                                  formattedValue += '-' + value.substring(8, 10)
+                                }
+                                if (value.length > 10) {
+                                  formattedValue += '-' + value.substring(10, 12)
+                                }
+                              }
+                              
+                              setFormData((prev) => ({ ...prev, phoneNumber: formattedValue }))
+                            }}
+                            placeholder="+998-xx-xxx-xx-xx"
                             className="backdrop-blur-sm bg-white/60 dark:bg-black/30 border-2 border-gray-300/50 dark:border-gray-600/50 rounded-xl h-12 lg:h-14 text-base lg:text-lg focus:border-green-500 transition-all duration-300"
+                            maxLength={17} // +998-xx-xxx-xx-xx = 17 characters
                           />
                         </div>
                       </div>
