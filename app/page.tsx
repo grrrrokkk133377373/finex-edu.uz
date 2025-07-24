@@ -373,7 +373,7 @@ export default function FormPage() {
                       <div className="w-2.5 h-2.5 bg-yellow-500 rounded-full"></div>
                       <div className="w-2.5 h-2.5 bg-green-500 rounded-full"></div>
                     </div>
-                    <span className="text-xs text-gray-600 dark:text-gray-400 font-semibold">Kasb Markazi</span>
+                    <span className="text-xs text-gray-600 dark:text-gray-400 font-semibold">Finex Edu</span>
                   </div>
                 </div>
                 
@@ -382,10 +382,10 @@ export default function FormPage() {
                   <div className="bg-gradient-to-br from-emerald-50 to-blue-50 dark:from-emerald-900/30 dark:to-blue-900/30 rounded-xl p-4 border border-emerald-200/50 dark:border-emerald-700/50 relative">
                     <div className="flex items-start gap-3 mb-2">
                       <div className="w-8 h-8 bg-gradient-to-r from-blue-600 to-blue-700 rounded-full flex items-center justify-center flex-shrink-0 shadow-lg">
-                        <img src="/logo.png" alt="Kasb Markazi Logo" className="w-4 h-4 object-contain filter brightness-0 invert" />
+                        <img src="/logo.png" alt="Finex Edu Logo" className="w-4 h-4 object-contain filter brightness-0 invert" />
                       </div>
                       <div className="flex-1">
-                        <div className="font-bold text-gray-800 dark:text-white text-sm">Kasb Markazi</div>
+                        <div className="font-bold text-gray-800 dark:text-white text-sm">Finex Edu</div>
                         <div className="text-xs text-gray-500 dark:text-gray-400">Yordamchi</div>
                       </div>
                     </div>
@@ -650,7 +650,7 @@ export default function FormPage() {
                       <div className="w-3 h-3 bg-yellow-500 rounded-full shadow-sm"></div>
                       <div className="w-3 h-3 bg-green-500 rounded-full shadow-sm"></div>
                     </div>
-                    <span className="text-sm text-gray-600 dark:text-gray-400 font-semibold tracking-wide">Kasb Markazi</span>
+                    <span className="text-sm text-gray-600 dark:text-gray-400 font-semibold tracking-wide">Finex Edu</span>
                   </div>
                 </div>
                 
@@ -659,10 +659,10 @@ export default function FormPage() {
                   <div className="bg-gradient-to-br from-emerald-50 to-blue-50 dark:from-emerald-900/30 dark:to-blue-900/30 rounded-2xl p-5 border border-emerald-200/50 dark:border-emerald-700/50 relative shadow-inner">
                     <div className="flex items-start gap-4 mb-4">
                       <div className="w-10 h-10 bg-gradient-to-r from-blue-600 to-blue-700 rounded-full flex items-center justify-center flex-shrink-0 shadow-lg border-2 border-white/50">
-                        <img src="/logo.png" alt="Kasb Markazi Logo" className="w-6 h-6 object-contain filter brightness-0 invert" />
+                        <img src="/logo.png" alt="Finex Edu Logo" className="w-6 h-6 object-contain filter brightness-0 invert" />
                       </div>
                       <div className="flex-1">
-                        <div className="font-bold text-gray-800 dark:text-white text-base">Kasb Markazi</div>
+                        <div className="font-bold text-gray-800 dark:text-white text-base">Finex Edu</div>
                         <div className="text-sm text-gray-500 dark:text-gray-400 font-medium">Yordamchi</div>
                       </div>
                     </div>
