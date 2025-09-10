@@ -5,9 +5,8 @@ import { motion, AnimatePresence } from "framer-motion"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
-import { Moon, Sun, MapPin, Phone, User, Send, ChevronRight, ChevronLeft, Sparkles } from "lucide-react"
+import { Moon, Sun, Phone, User, Send, ChevronRight, ChevronLeft, Sparkles } from "lucide-react"
 import { useTheme } from "next-themes"
 import { useRef } from "react"
 import Logo from "@/components/Logo";
@@ -17,6 +16,17 @@ interface FormData {
   fullName: string
   phoneNumber: string
   location: string
+}
+
+// API response interface
+interface ApiResponse {
+  success: boolean
+  message: string
+  data?: {
+    id: string
+    submittedAt: string
+  }
+  errors?: string[]
 }
 
 const questions = [
@@ -41,6 +51,57 @@ const questions = [
     options: ["300-400$ - tajribangiz kamroq lekin motivatsiya berib turadi", "500-600$ - o'zini oqlaydigan", "700-800$ - haqiqiy expertning daromadi!"],
   },
 ]
+
+// Mapping functions to convert survey answers to API field values
+const mapAnswersToApiData = (answers: string[], fullName: string, phoneNumber: string) => {
+  // Step 1: Age Range
+  const ageRangeMap: { [key: string]: string } = {
+    "15-18 - harakatni erta boshlaganlar": "15-18",
+    "19-23 - o'sish va o'zgarish davri": "19-23",
+    "24-30 - maqsadlari aniq va xarakati kuchli": "24-30"
+  }
+
+  // Step 2: Online Learning Preference
+  const onlineLearningMap: { [key: string]: string } = {
+    "Ha, bemalol!": "yes_easily",
+    "Menga offline qulay, lekin onlineda ham o'qiy olaman": "offline_preferred_but_online_ok",
+    "Menga faqat offline qulay": "offline_only"
+  }
+
+  // Step 3: Contact Time Preference
+  const contactTimeMap: { [key: string]: string } = {
+    "Tushlikgacha": "before_lunch",
+    "Tushlikdan keyin": "after_lunch"
+  }
+
+  // Step 4: Learning Readiness
+  const learningReadinessMap: { [key: string]: string } = {
+    "Bugunoq - ortga yo'l yo'q, boshlayman!": "start_today",
+    "Shu hafta - o'ylayabman, lekin reja tayyor": "this_week",
+    "Aniq emas - lekin o'rganishim kerak": "not_sure_but_need_to_learn",
+    "Qiziqish bor - motivatsiya yo'q…": "interested_but_no_motivation"
+  }
+
+  // Step 5: Income Expectation
+  const incomeExpectationMap: { [key: string]: string } = {
+    "300-400$ - tajribangiz kamroq lekin motivatsiya berib turadi": "300-400",
+    "500-600$ - o'zini oqlaydigan": "500-600",
+    "700-800$ - haqiqiy expertning daromadi!": "700-800"
+  }
+
+  // Convert phone number from +998-xx-xxx-xx-xx to +998XXXXXXXXX
+  const cleanPhoneNumber = phoneNumber.replace(/-/g, '')
+
+  return {
+    ageRange: ageRangeMap[answers[0]] || "",
+    onlineLearning: onlineLearningMap[answers[1]] || "",
+    contactTime: contactTimeMap[answers[2]] || "",
+    learningReadiness: learningReadinessMap[answers[3]] || "",
+    incomeExpectation: incomeExpectationMap[answers[4]] || "",
+    fullName: fullName.trim(),
+    phoneNumber: cleanPhoneNumber
+  }
+}
 
 export default function FormPage() {
   const [currentStep, setCurrentStep] = useState(0)
@@ -165,18 +226,29 @@ export default function FormPage() {
   const handleSubmit = async () => {
     setIsSubmitting(true)
     try {
-      const response = await fetch("/api/submit-form", {
+      // Map form data to API format
+      const apiData = mapAnswersToApiData(formData.answers, formData.fullName, formData.phoneNumber)
+      
+      const response = await fetch("https://api.pro-axmedov.uz/survey/submit", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(apiData),
       })
 
-      if (response.ok) {
+      const result: ApiResponse = await response.json()
+
+      if (result.success) {
         setIsComplete(true)
       } else {
-        throw new Error("Submission failed")
+        // Handle validation errors
+        if (result.errors && result.errors.length > 0) {
+          const errorMessage = result.errors.join('\n')
+          alert(`Validation error:\n${errorMessage}`)
+        } else {
+          alert(`Error: ${result.message}`)
+        }
       }
     } catch (error) {
       console.error("Error submitting form:", error)
@@ -191,7 +263,9 @@ export default function FormPage() {
       return formData.answers[currentStep] !== ""
     } else {
       const isNameValid = formData.fullName.trim() !== ""
-      const isPhoneValid = formData.phoneNumber.length === 17 && formData.phoneNumber.startsWith("+998-")
+      // Validate phone number format: +998XXXXXXXXX (13 characters total)
+      const cleanPhone = formData.phoneNumber.replace(/-/g, '')
+      const isPhoneValid = cleanPhone.length === 13 && cleanPhone.startsWith("+998") && /^\+998\d{9}$/.test(cleanPhone)
       return isNameValid && isPhoneValid
     }
   }
@@ -238,6 +312,23 @@ export default function FormPage() {
       
       {/* Header with controls */}
       <div className="relative z-10 flex justify-between items-center p-6 lg:px-8">
+        {/* Admin Link - Only show in development */}
+        {process.env.NODE_ENV === 'development' && (
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+          >
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => window.open('/admin', '_blank')}
+              className="backdrop-blur-md bg-white/30 dark:bg-black/30 border-white/20 hover:bg-white/40 dark:hover:bg-black/40 shadow-lg transition-all duration-300 hover:scale-105 text-xs"
+            >
+              Admin Panel
+            </Button>
+          </motion.div>
+        )}
+        
         {/* Theme Toggle */}
         <motion.div
           initial={{ opacity: 0, x: 20 }}
